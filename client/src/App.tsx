@@ -1,51 +1,204 @@
-import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import React, { useEffect } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout";
+import Page from "./components/Page";
+import { useAuthStore } from "./store/authStore";
 
 // Pages
-import Login         from "./pages/Login";
-import Dashboard     from "./pages/Dashboard";
+import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login";
+import InventoryPage from "./pages/InventoryPage";
+import LocationDetail from "./pages/LocationDetail";
+import LocationForm from "./pages/LocationForm";
+import LocationList from "./pages/LocationList";
+import ProductList from "./pages/ProductList";
+import ProductUpload from "./pages/ProductUpload";
+import ScanPage from "./pages/ScanPage";
+import WarehouseForm from "./pages/WarehouseForm";
 import WarehouseList from "./pages/WarehouseList";
-import LocationList  from "./pages/LocationList";
-import LocationForm  from "./pages/LocationForm";
+import ZoneDetail from "./pages/ZoneDetail";
+import ZoneForm from "./pages/ZoneForm";
+import ZoneList from "./pages/ZoneList";
 
-// **Product pages**
-import ProductList    from "./pages/ProductList";
-import ProductUpload  from "./pages/ProductUpload";
+function RequireAuth({ children }: { children: JSX.Element }) {
+  const { token, hydrate } = useAuthStore();
 
-import InventoryPage  from "./pages/InventoryPage";
-import ScanPage       from "./pages/ScanPage";
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
+
+  const hasToken = token || localStorage.getItem("token");
+  if (!hasToken) return <Navigate to="/login" replace />;
+  return children;
+}
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public */}
-        <Route path="/login" element={<Login />} />
+    <Routes>
+      {/* Public */}
+      <Route path="/login" element={<Login />} />
 
-        {/* Protected */}
-        <Route element={<Layout />}>
-          <Route index element={<Dashboard />} />
+      {/* Protected routes with uniform shell + header spacing */}
+      <Route
+        path="/"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Dashboard">
+                <Dashboard />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/inventory"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Inventory">
+                <InventoryPage />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/locations"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Locations">
+                <LocationList />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/locations/new"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="New location">
+                <LocationForm />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/locations/:id"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Location details">
+                <LocationDetail />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/products"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Products">
+                <ProductList />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/products/upload"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Upload products">
+                <ProductUpload />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/scan"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Scan">
+                <ScanPage />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/warehouses"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Warehouses">
+                <WarehouseList />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/warehouses/new"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="New warehouse">
+                <WarehouseForm />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/zones"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Zones">
+                <ZoneList />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/zones/new"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="New zone">
+                <ZoneForm />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/zones/:id"
+        element={
+          <RequireAuth>
+            <Layout>
+              <Page title="Zone details">
+                <ZoneDetail />
+              </Page>
+            </Layout>
+          </RequireAuth>
+        }
+      />
 
-          {/* Warehouses + Zones */}
-          <Route path="warehouses" element={<WarehouseList />} />
-
-          {/* Locations */}
-          <Route path="locations" element={<LocationList />} />
-          <Route path="locations/new" element={<LocationForm />} />
-          <Route path="locations/:id/edit" element={<LocationForm />} />
-
-          {/* Products */}
-          <Route path="products" element={<ProductList />} />
-          <Route path="products/upload" element={<ProductUpload />} />
-
-          <Route path="inventory" element={<InventoryPage />} />
-          <Route path="scan" element={<ScanPage />} />
-
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+      {/* Fallbacks */}
+      <Route path="/home" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

@@ -1,25 +1,30 @@
 import axios from "axios";
-import { useAuthStore } from "../store/authStore";
 
+/** Central axios instance (no store imports). */
 export const api = axios.create({
-  baseURL: "http://localhost:4000/api",
+  baseURL:
+    (typeof import.meta !== "undefined" &&
+      import.meta.env &&
+      import.meta.env.VITE_API_URL) ||
+    "http://localhost:4000/api",
   headers: { "Content-Type": "application/json" },
 });
 
-// 🚀 Attach JWT to all requests automatically
 api.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token;
+  const token = localStorage.getItem("token");
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
 
+export type Role = "ADMIN" | "INVENTORY_SUP" | "PICKING_SUP";
+
 export interface RegisterData {
   email: string;
   password: string;
   name: string;
-  role: "ADMIN" | "INVENTORY_SUP" | "PICKING_SUP";
+  role: Role;
   warehouseId: number;
 }
 
@@ -33,6 +38,7 @@ export interface User {
   email: string;
   name: string;
   role: string;
+  warehouseId?: number;
 }
 
 export interface AuthResponse {
@@ -40,10 +46,12 @@ export interface AuthResponse {
   user: User;
 }
 
-export function register(data: RegisterData) {
+export function login(data: LoginData): Promise<AuthResponse> {
+  return api.post<AuthResponse>("/auth/login", data).then((r) => r.data);
+}
+
+export function register(data: RegisterData): Promise<AuthResponse> {
   return api.post<AuthResponse>("/auth/register", data).then((r) => r.data);
 }
 
-export function login(data: LoginData) {
-  return api.post<AuthResponse>("/auth/login", data).then((r) => r.data);
-}
+export default api;

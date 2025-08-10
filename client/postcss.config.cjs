@@ -1,7 +1,2 @@
-// client/postcss.config.cjs
-module.exports = {
-  plugins: [
-    require('@tailwindcss/postcss'),
-    require('autoprefixer'),
-  ],
-};
+// Tailwind via CDN => no Tailwind/PostCSS plugin needed.
+module.exports = { plugins: {} };
